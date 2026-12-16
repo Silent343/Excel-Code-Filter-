@@ -1,0 +1,16 @@
+name: Equipment API tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Wait for seeded inventory
+        run: curl --retry 15 --retry-delay 2 --retry-all-errors --fail http://127.0.0.1:8000/api/equipos
+      - run: docker compose exec -T api vendor/bin/phpunit --bootstrap vendor/autoload.php tests
+      - if: failure()
+        run: docker compose logs

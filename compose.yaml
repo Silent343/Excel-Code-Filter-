@@ -1,0 +1,33 @@
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    environment:
+      APP_ENV: local
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: equipment
+      DB_USERNAME: leasein
+      DB_PASSWORD: local-only
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      LOG_CHANNEL: stderr
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: equipment
+      POSTGRES_USER: leasein
+      POSTGRES_PASSWORD: local-only
+    volumes:
+      - inventory:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leasein -d equipment"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  inventory:
