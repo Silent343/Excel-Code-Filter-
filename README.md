@@ -89,6 +89,17 @@ Por defecto, la API busca códigos exactos y distingue entre mayúsculas y minú
 
 La API clasifica los términos que enviaste. Por eso, la respuesta incluye `EQ00` una sola vez, aunque la tabla muestre seis equipos.
 
+## Despliegue en Render con PostgreSQL de Neon
+
+El [Dockerfile](./Dockerfile) de la raíz sirve la interfaz y la API desde el mismo dominio. La configuración local de Docker Compose es independiente.
+
+1. Crea un proyecto gratuito en [Neon](https://console.neon.tech/) y una base vacía para la demo. En **Connect**, copia la URL de conexión directa con SSL.
+2. En [Render](https://dashboard.render.com/), elige **New → Blueprint** y conecta este repositorio en la rama `develop`. Render leerá el archivo [render.yaml](./render.yaml).
+3. Comprueba que el servicio use el plan **Free**. Pega la URL de Neon en `DB_URL` dentro de Render. La URL contiene la contraseña y debe mantenerse fuera de GitHub.
+4. Inicia el despliegue. Laravel crea las tablas y carga los ocho equipos de ejemplo. Abre la URL que asigna Render y comprueba las rutas `/docs` y `/api/equipos`.
+
+La demo permite consultar el inventario sin autenticación. Usa solo datos ficticios. En el plan gratuito, la primera visita tras un periodo de inactividad puede tardar mientras el servicio se reactiva.
+
 ## Cómo detener el proyecto
 
 Ejecuta este comando desde la carpeta del proyecto. Docker conservará los datos para la próxima sesión.
