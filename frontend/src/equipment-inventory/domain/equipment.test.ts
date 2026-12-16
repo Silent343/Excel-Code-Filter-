@@ -37,3 +37,15 @@ it("validates before requesting missing codes", async () => {
     missing: ["X"],
   });
 });
+
+it("matches client initials independently of other fields", () => {
+  const clients = [
+    "Example Corp",
+    "Andes Digital",
+    "Nova Labs",
+    "Pacific Group",
+  ].map((client) => ({ ...rows[0], client }));
+  expect(filterEquipment(clients, { client: "E" }, [])).toEqual([clients[0]]);
+  expect(filterEquipment(clients, { client: "a" }, [])).toEqual([clients[1]]);
+  expect(filterEquipment(clients, { client: "ab" }, [])).toEqual([clients[2]]);
+});

@@ -21,6 +21,12 @@ export function parseCodes(text: string) {
 function contains(value: string, query: string) {
   return value.toLowerCase().includes(query.trim().toLowerCase());
 }
+function matchesColumn(value: string, query: string) {
+  const term = query.trim().toLowerCase();
+  return /^\p{L}$/u.test(term)
+    ? value.toLowerCase().startsWith(term)
+    : contains(value, term);
+}
 export function filterEquipment(
   rows: Equipment[],
   filters: Filters,
@@ -30,7 +36,7 @@ export function filterEquipment(
     (row) =>
       (!terms.length || terms.some((term) => contains(row.code, term))) &&
       (Object.keys(filters) as Field[]).every((field) =>
-        contains(row[field], filters[field] ?? ""),
+        matchesColumn(row[field], filters[field] ?? ""),
       ),
   );
 }
