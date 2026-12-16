@@ -10,6 +10,17 @@ use Illuminate\Support\Facades\DB;
 
 final class PostgresEquipmentCatalog implements EquipmentCatalog
 {
+    public function add(string $code, string $type, string $status, ?string $client, ?string $deliveryDate): int
+    {
+        return DB::table('equipos')->insertGetId([
+            'codigo' => $code,
+            'tipo' => $type,
+            'estado' => $status,
+            'cliente' => $client,
+            'fecha_entrega' => $deliveryDate,
+        ]);
+    }
+
     public function all(): array
     {
         return DB::table('equipos')->orderBy('id')->get()

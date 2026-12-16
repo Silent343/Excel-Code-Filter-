@@ -49,6 +49,14 @@ final class EquipmentApiTest extends TestCase
         ]);
     }
 
+    public function test_registers_equipment_once(): void
+    {
+        $input = ['codigo' => 'NEW-001', 'tipo' => 'Laptop', 'estado' => 'Available'];
+        $this->postJson('/api/equipos', $input)->assertCreated()->assertJsonStructure(['id']);
+        $this->assertDatabaseHas('equipos', $input);
+        $this->postJson('/api/equipos', $input)->assertJsonValidationErrors('codigo');
+    }
+
     public function test_empty_inventory(): void
     {
         DB::table('equipos')->delete();
