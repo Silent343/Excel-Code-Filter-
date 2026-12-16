@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Leasein Equipment API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/equipos": {
+      "get": {
+        "summary": "List equipment in ID order",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "codigo",
+                      "tipo",
+                      "cliente",
+                      "estado",
+                      "fecha_entrega"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "cliente": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "estado": {
+                        "type": "string"
+                      },
+                      "fecha_entrega": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/validar-equipos": {
+      "post": {
+        "summary": "Check codes in first-seen order",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "codigos"
+                ],
+                "properties": {
+                  "codigos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "example": [
+                      "EQ001",
+                      "EQ002",
+                      "EQ999"
+                    ]
+                  },
+                  "partial": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Use case-insensitive substring matching instead of exact matching."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "encontrados",
+                    "no_encontrados"
+                  ],
+                  "properties": {
+                    "encontrados": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "no_encontrados": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input"
+          }
+        }
+      }
+    }
+  }
+}

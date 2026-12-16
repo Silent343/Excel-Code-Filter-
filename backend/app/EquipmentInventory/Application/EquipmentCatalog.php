@@ -15,5 +15,5 @@ interface EquipmentCatalog
      * @param list<string> $codes
      * @return list<string>
      */
-    public function registeredCodes(array $codes): array;
+    public function matchingInputs(array $codes, bool $partial): array;
 }

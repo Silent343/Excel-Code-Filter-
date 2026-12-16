@@ -20,7 +20,7 @@ final class EquipmentApiTest extends TestCase
 
     public function test_lists_the_complete_inventory(): void
     {
-        $this->getJson('/api/equipos')->assertOk()->assertJsonCount(2)
+        $this->getJson('/api/equipos')->assertOk()->assertJsonCount(8)
             ->assertJsonStructure(['*' => ['id', 'codigo', 'tipo', 'cliente', 'estado', 'fecha_entrega']])
             ->assertJsonPath('0.codigo', 'EQ001')
             ->assertJsonPath('0.fecha_entrega', '2026-01-15')
@@ -35,6 +35,17 @@ final class EquipmentApiTest extends TestCase
         ])->assertOk()->assertExactJson([
             'encontrados' => ['EQ002', 'EQ001'],
             'no_encontrados' => ['EQ999', 'eq001'],
+        ]);
+    }
+
+    public function test_partial_lookup_treats_wildcards_as_text(): void
+    {
+        $this->postJson('/api/validar-equipos', [
+            'codigos' => ['eq', '002', '%', '_', 'EQ999'],
+            'partial' => true,
+        ])->assertOk()->assertExactJson([
+            'encontrados' => ['eq', '002'],
+            'no_encontrados' => ['%', '_', 'EQ999'],
         ]);
     }
 

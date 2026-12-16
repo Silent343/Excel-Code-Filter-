@@ -18,8 +18,21 @@ final class PostgresEquipmentCatalog implements EquipmentCatalog
             ))->all();
     }
 
-    public function registeredCodes(array $codes): array
+    public function matchingInputs(array $codes, bool $partial): array
     {
+        if ($partial) {
+            $rows = DB::select(<<<'SQL'
+                SELECT value AS input
+                FROM jsonb_array_elements_text(?::jsonb)
+                WHERE EXISTS (
+                    SELECT 1 FROM equipos
+                    WHERE strpos(lower(codigo), lower(value)) > 0
+                )
+                SQL, [json_encode($codes, JSON_THROW_ON_ERROR)]);
+
+            return array_column($rows, 'input');
+        }
+
         return DB::table('equipos')->whereIn('codigo', $codes)->pluck('codigo')->all();
     }
 }

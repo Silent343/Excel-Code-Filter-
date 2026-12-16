@@ -27,11 +27,12 @@ final class EquipmentController
     public function check(Request $request, CheckEquipmentCodes $check): JsonResponse
     {
         $input = $request->validate([
+            'partial' => ['sometimes', 'boolean'],
             'codigos' => ['required', 'array', 'list', 'max:1000'],
             'codigos.*' => ['required', 'string', 'max:64', 'not_regex:/\x00/'],
         ]);
 
-        $result = $check->execute($input['codigos']);
+        $result = $check->execute($input['codigos'], (bool) ($input['partial'] ?? false));
 
         return response()->json([
             'encontrados' => $result->found,
