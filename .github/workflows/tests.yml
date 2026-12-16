@@ -20,5 +20,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npx playwright test
+      - name: Verify deployment image
+        run: |
+          docker build -t inventory-demo .
+          docker run -d --name demo --network "$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$(docker compose ps -q db)")" -p 127.0.0.1:8080:80 -e APP_SECRET="$(openssl rand -hex 32)" -e DB_CONNECTION=pgsql -e DB_URL=postgresql://leasein:local-only@db:5432/equipment -e CACHE_STORE=array -e SESSION_DRIVER=array inventory-demo
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/ | grep 'id="app"'
+          curl -fsS http://127.0.0.1:8080/api/equipos | grep EQ001
+          curl -fsS http://127.0.0.1:8080/docs | grep SwaggerUIBundle
       - if: failure()
         run: docker compose logs
