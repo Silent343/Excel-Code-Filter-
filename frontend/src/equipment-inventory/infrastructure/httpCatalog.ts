@@ -15,21 +15,6 @@ const labels: Record<string, string> = {
   Maintenance: "Mantenimiento",
 };
 export const httpCatalog: Catalog = {
-  async add(item) {
-    try {
-      await api.post("/equipos", {
-        codigo: item.code,
-        tipo: item.type,
-        cliente: item.client || null,
-        estado: item.status,
-        fecha_entrega: item.deliveryDate || null,
-      });
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.data.errors?.codigo)
-        throw new RangeError();
-      throw error;
-    }
-  },
   async list() {
     const { data } = await api.get<RecordDto[]>("/equipos");
     return data.map((item) => ({

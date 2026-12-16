@@ -24,24 +24,6 @@ final class EquipmentController
         ], $catalog->all()));
     }
 
-    public function store(Request $request, EquipmentCatalog $catalog): JsonResponse
-    {
-        $input = $request->validate([
-            'codigo' => ['required', 'string', 'max:64', 'unique:equipos,codigo'],
-            'tipo' => ['required', 'string', 'max:255'],
-            'estado' => ['required', 'in:Available,Rented,Maintenance'],
-            'cliente' => ['nullable', 'string', 'max:255'],
-            'fecha_entrega' => ['nullable', 'date_format:Y-m-d'],
-        ]);
-
-        $id = $catalog->add(
-            $input['codigo'], $input['tipo'], $input['estado'],
-            $input['cliente'] ?? null, $input['fecha_entrega'] ?? null,
-        );
-
-        return response()->json(['id' => $id], 201);
-    }
-
     public function check(Request $request, CheckEquipmentCodes $check): JsonResponse
     {
         $input = $request->validate([

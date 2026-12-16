@@ -65,41 +65,13 @@ async function apply() {
     checking.value = false;
   }
 }
-const dialog = ref<HTMLDialogElement>();
-const saving = ref(false);
-const saveError = ref("");
-const emptyItem = () => ({
-  code: "",
-  client: "",
-  type: "",
-  status: "Available",
-  deliveryDate: "",
-});
-const item = ref(emptyItem());
-async function save() {
-  saving.value = true;
-  saveError.value = "";
-  try {
-    await props.catalog.add(item.value);
-    dialog.value?.close();
-    item.value = emptyItem();
-    await load();
-  } catch (e) {
-    saveError.value =
-      e instanceof RangeError
-        ? "El código ya existe o no es válido."
-        : "No se pudo guardar el equipo. Revisa los datos.";
-  } finally {
-    saving.value = false;
-  }
-}
 onMounted(load);
 </script>
 <template>
   <header>
     <nav>
-      <b>Inventario</b
-      ><a href="/docs" target="_blank" rel="noopener"
+      <strong>Leasein</strong>
+      <a href="/docs" target="_blank" rel="noopener"
         ><i class="pi pi-code"></i> Swagger API
         <i class="pi pi-arrow-up-right"></i
       ></a>
@@ -111,65 +83,10 @@ onMounted(load);
         <h1>Inventario de equipos</h1>
         <p>Consulta el catálogo y valida códigos copiados desde Excel.</p>
       </div>
-      <div class="actions">
-        <button
-          class="primary"
-          :disabled="loading || checking"
-          @click="
-            saveError = '';
-            dialog?.showModal();
-          "
-        >
-          <i class="pi pi-plus"></i>Añadir equipo
-        </button>
-        <button :disabled="loading || checking" @click="load">
-          <i class="pi pi-refresh"></i> Actualizar
-        </button>
-      </div>
+      <button :disabled="loading || checking" @click="load">
+        <i class="pi pi-refresh"></i> Actualizar
+      </button>
     </div>
-    <dialog
-      ref="dialog"
-      aria-labelledby="new-title"
-      @cancel="saving && $event.preventDefault()"
-    >
-      <form @submit.prevent="save">
-        <h2 id="new-title">Añadir equipo</h2>
-        <label
-          >Código<input
-            autofocus
-            v-model.trim="item.code"
-            required
-            maxlength="64"
-            pattern=".*\S.*"
-        /></label>
-        <label
-          >Tipo<input
-            v-model.trim="item.type"
-            required
-            maxlength="255"
-            pattern=".*\S.*"
-        /></label>
-        <label
-          >Cliente<input v-model.trim="item.client" maxlength="255"
-        /></label>
-        <label
-          >Estado<select v-model="item.status">
-            <option value="Available">Disponible</option>
-            <option value="Rented">Alquilado</option>
-            <option value="Maintenance">Mantenimiento</option>
-          </select></label
-        >
-        <label
-          >Fecha de entrega<input type="date" v-model="item.deliveryDate"
-        /></label>
-        <p role="alert" v-if="saveError">{{ saveError }}</p>
-        <div class="actions">
-          <button type="button" :disabled="saving" @click="dialog?.close()">
-            Cancelar</button
-          ><button class="primary" :disabled="saving">Guardar equipo</button>
-        </div>
-      </form>
-    </dialog>
     <p role="alert" v-if="error">{{ error }}</p>
     <div class="layout">
       <form @submit.prevent="apply">

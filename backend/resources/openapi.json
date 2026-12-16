@@ -30,8 +30,7 @@
                         "type": "integer"
                       },
                       "codigo": {
-                        "type": "string",
-                        "maxLength": 64
+                        "type": "string"
                       },
                       "tipo": {
                         "type": "string"
@@ -53,58 +52,6 @@
                 }
               }
             }
-          }
-        }
-      },
-      "post": {
-        "summary": "Register equipment",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "codigo",
-                  "tipo",
-                  "estado"
-                ],
-                "properties": {
-                  "codigo": {
-                    "type": "string",
-                    "maxLength": 64
-                  },
-                  "tipo": {
-                    "type": "string"
-                  },
-                  "cliente": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "estado": {
-                    "type": "string",
-                    "enum": [
-                      "Available",
-                      "Rented",
-                      "Maintenance"
-                    ]
-                  },
-                  "fecha_entrega": {
-                    "type": "string",
-                    "format": "date",
-                    "nullable": true
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created equipment ID"
-          },
-          "422": {
-            "description": "Invalid input or duplicate code"
           }
         }
       }

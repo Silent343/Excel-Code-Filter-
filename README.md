@@ -40,8 +40,6 @@ The API waits for PostgreSQL, generates a temporary key, runs migrations and ins
 
 A row can match any pasted term and must match every active column filter. Searches ignore case. The warning checks the entire database, even when column filters hide a matching item.
 
-Use **Añadir equipo** to register a unique code, type and status. Client and delivery date are optional. The form sends a POST request to /api/equipos.
-
 ## API
 
 Open **Swagger API**, expand an operation and select **Try it out**, then **Execute**. Swagger also works directly at [port 8000](http://127.0.0.1:8000/docs).

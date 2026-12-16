@@ -1,14 +1,10 @@
 import type { Equipment } from "../domain/equipment";
 import { parseCodes } from "../domain/equipment";
 export interface Catalog {
-  add(item: Omit<Equipment, "id">): Promise<void>;
   list(): Promise<Equipment[]>;
   missing(codes: string[]): Promise<string[]>;
 }
-export async function checkBatch(
-  catalog: Pick<Catalog, "missing">,
-  text: string,
-) {
+export async function checkBatch(catalog: Catalog, text: string) {
   const codes = parseCodes(text);
   if (
     !codes.length ||

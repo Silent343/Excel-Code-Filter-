@@ -8,8 +8,6 @@ use App\EquipmentInventory\Domain\Equipment;
 
 interface EquipmentCatalog
 {
-    public function add(string $code, string $type, string $status, ?string $client, ?string $deliveryDate): int;
-
     /** @return list<Equipment> */
     public function all(): array;
 
