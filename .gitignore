@@ -7,3 +7,6 @@
 /backend/bootstrap/cache/
 /work/
 .phpunit.cache/
+
+/frontend/test-results/
+/frontend/playwright-report/

@@ -1,4 +1,4 @@
-name: Equipment API tests
+name: Equipment system tests
 on: [push, pull_request]
 permissions:
   contents: read
@@ -12,5 +12,13 @@ jobs:
       - name: Wait for seeded inventory
         run: curl --retry 15 --retry-delay 2 --retry-all-errors --fail http://127.0.0.1:8000/api/equipos
       - run: docker compose exec -T api vendor/bin/phpunit --bootstrap vendor/autoload.php tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
       - if: failure()
         run: docker compose logs
