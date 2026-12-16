@@ -1,65 +1,75 @@
-# Leasein Equipment Inventory
+# Inventario de equipos de Leasein
 
-Paste equipment codes from Excel to see which items are in the rental inventory. The table shows matching equipment and flags any codes the API could not find.
+Copia códigos desde Excel y pégalos en la aplicación para consultar el inventario de equipos en alquiler. La tabla muestra las coincidencias y una alerta indica qué códigos no se encontraron.
 
-## Source code and technologies
+## Código fuente y tecnologías
 
-Both projects share one repository and run together with Docker Compose.
+El frontend y el backend están en el mismo repositorio. Docker Compose inicia ambos junto con la base de datos.
 
-| Component | Technologies |
+| Componente | Tecnologías |
 | --- | --- |
-| [Frontend](./frontend) | Vue 3, TypeScript, PrimeVue DataTable and Vite |
-| [Backend](./backend) | PHP 8.4, Laravel 13 and Swagger UI |
-| [Database](./compose.yaml) | PostgreSQL 16 |
+| [Frontend](./frontend) | Vue 3, TypeScript, PrimeVue DataTable y Vite |
+| [Backend](./backend) | PHP 8.4, Laravel 13 y Swagger UI |
+| [Base de datos](./compose.yaml) | PostgreSQL 16 |
 
-## Run locally
+## Cómo ejecutar el proyecto
 
-Install Git and Docker Desktop with Compose v2, then start Docker. Docker installs the project dependencies, so you do not need PHP, Node.js or PostgreSQL on your computer.
+Necesitas Git y Docker Desktop con Docker Compose v2. Abre Docker Desktop antes de empezar. Docker instala las dependencias del proyecto, así que no necesitas instalar PHP, Node.js ni PostgreSQL por separado.
 
-**1. Clone the repository**. If you already have a copy, open its root directory and skip to step 2.
+### 1. Clona el repositorio
+
+Si ya tienes una copia, abre la carpeta del proyecto en una terminal y pasa al siguiente paso.
 
 ```sh
 git clone --branch develop https://github.com/Silent343/Excel-Code-Filter-.git
 cd Excel-Code-Filter-
 ```
 
-**2. Start the frontend, API and database** from the directory containing `compose.yaml`.
+### 2. Inicia los servicios
+
+Desde la carpeta que contiene `compose.yaml`, ejecuta el siguiente comando.
 
 ```sh
 docker compose up -d --build
 ```
 
-The first build downloads the dependencies. Laravel creates the database tables and loads eight sample records automatically.
+La primera ejecución puede tardar unos minutos mientras Docker descarga las dependencias. Laravel crea las tablas y carga ocho equipos de ejemplo.
 
-**3. Open the [inventory](http://127.0.0.1:5173/)**. You should see eight rows. If the table opens before the API is ready, wait a few seconds and click **Actualizar**.
+### 3. Abre el inventario
 
-You can also [view the inventory as JSON](http://127.0.0.1:8000/api/equipos) or [test the API in Swagger UI](http://127.0.0.1:5173/docs). These links work on your computer while Docker is running.
+Entra al [inventario de equipos](http://127.0.0.1:5173/). Deberías ver ocho filas. Si la tabla se abre antes de que la API esté lista, espera unos segundos y pulsa **Actualizar**.
 
-## Try the filters
+También puedes consultar los [equipos en formato JSON](http://127.0.0.1:8000/api/equipos) o [probar la API en Swagger UI](http://127.0.0.1:5173/docs). Estos enlaces funcionan en tu equipo mientras los servicios estén activos.
 
-Paste the following codes into **Filtro por códigos**, one per line.
+## Cómo probar los filtros
+
+Pega estos dos códigos en **Filtro por códigos**, uno por línea.
 
 ```text
 EQ00
 EQ999
 ```
 
-1. Click **Filtrar por códigos pegados**. Six equipment codes contain `EQ00`. The warning lists `EQ999` as missing.
-2. Type `oni` in **Tipo**. The table now shows only the two monitors.
-3. Click **Limpiar filtros** to see all eight items again.
+1. Pulsa **Filtrar por códigos pegados**. Verás seis equipos cuyos códigos contienen `EQ00` y una alerta que indica que no se encontró `EQ999`.
+2. Escribe `oni` en la columna **Tipo**. Solo quedarán los dos monitores.
+3. Pulsa **Limpiar filtros** para volver a ver los ocho equipos.
 
-In a column filter, a single letter matches the beginning of the field. Longer terms and numbers match anywhere in the field. Pasted codes always use partial matching. Both searches ignore case.
+En los filtros de columna, una sola letra busca por inicial. Por ejemplo, si escribes `A` en **Cliente**, verás **Andes Digital**. Si escribes varias letras o números, la búsqueda encuentra coincidencias en cualquier parte del campo.
 
-## Test the API
+Los códigos pegados siempre se buscan por coincidencia parcial. Ninguno de los dos filtros distingue entre mayúsculas y minúsculas.
 
-Open [Swagger UI](http://127.0.0.1:5173/docs), expand an endpoint and click **Try it out**. For a POST request, enter the JSON body before clicking **Execute**.
+## Cómo probar la API
 
-| Endpoint | Purpose |
+Abre [Swagger UI](http://127.0.0.1:5173/docs), despliega la operación que quieras probar y pulsa **Try it out**. Si eliges `POST`, introduce el cuerpo de la solicitud en formato JSON antes de pulsar **Execute**.
+
+| Método y ruta | Función |
 | --- | --- |
-| `GET /api/equipos` | List all equipment. |
-| `POST /api/validar-equipos` | Check up to 1,000 codes and return the matches and missing codes. |
+| `GET /api/equipos` | Devuelve todos los equipos del inventario. |
+| `POST /api/validar-equipos` | Valida hasta 1000 códigos por solicitud e indica cuáles se encontraron y cuáles faltan. |
 
-By default, the API checks exact, case-sensitive codes. To reproduce the example above, set `partial` to `true`.
+Por defecto, la API busca códigos exactos y distingue entre mayúsculas y minúsculas. Para reproducir la búsqueda parcial del ejemplo anterior, usa `"partial": true`.
+
+**Solicitud**
 
 ```json
 {
@@ -68,7 +78,7 @@ By default, the API checks exact, case-sensitive codes. To reproduce the example
 }
 ```
 
-The response lists the search terms that matched. The frontend displays the corresponding equipment rows.
+**Respuesta esperada**
 
 ```json
 {
@@ -77,12 +87,14 @@ The response lists the search terms that matched. The frontend displays the corr
 }
 ```
 
-## Stop the project
+La API clasifica los términos que enviaste. Por eso, la respuesta incluye `EQ00` una sola vez, aunque la tabla muestre seis equipos.
 
-Run this command from the repository root. Docker keeps the database for the next session.
+## Cómo detener el proyecto
+
+Ejecuta este comando desde la carpeta del proyecto. Docker conservará los datos para la próxima sesión.
 
 ```sh
 docker compose down
 ```
 
-If a service fails to start, run `docker compose ps` to check its status and `docker compose logs` to see the error.
+Si algún servicio no inicia, revisa su estado con `docker compose ps` y consulta los mensajes de error con `docker compose logs`.
